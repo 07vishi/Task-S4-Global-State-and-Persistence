@@ -1,4 +1,4 @@
-import { Alert, SafeAreaView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { Alert, View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuthStore } from '../../src/store/authStore';
 import { useRouter } from 'expo-router';
 
@@ -28,115 +28,184 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Profile</Text>
-
-        {user ? (
-          <View style={styles.userInfo}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{user.name.charAt(0).toUpperCase()}</Text>
-            </View>
-            <View style={styles.details}>
-              <Text style={styles.userName}>{user.name}</Text>
-              <Text style={styles.userEmail}>{user.email}</Text>
-              <Text style={styles.userId}>ID: {user.id}</Text>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.noUser}>
-            <Text style={styles.noUserText}>No user logged in</Text>
-          </View>
-        )}
-
-        <Pressable style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutButtonText}>Log Out</Text>
-        </Pressable>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <View style={styles.avatarLarge}>
+          <Text style={styles.avatarLargeText}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
+        </View>
+        <Text style={styles.userName}>{user?.name || 'User'}</Text>
+        <Text style={styles.userEmail}>{user?.email || 'N/A'}</Text>
       </View>
-    </SafeAreaView>
+
+      <View style={styles.infoCard}>
+        <Text style={styles.infoLabel}>User ID</Text>
+        <Text style={styles.infoValue}>{user?.id || 'N/A'}</Text>
+      </View>
+
+      <View style={styles.infoCard}>
+        <Text style={styles.infoLabel}>Status</Text>
+        <View style={styles.statusBadge}>
+          <Text style={styles.statusText}>Connected</Text>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Account Settings</Text>
+        
+        <TouchableOpacity style={styles.menuItem}>
+          <Text style={styles.menuItemText}>Edit Profile</Text>
+          <Text style={styles.menuItemArrow}>›</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.menuItem}>
+          <Text style={styles.menuItemText}>Notifications</Text>
+          <Text style={styles.menuItemArrow}>›</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.menuItem}>
+          <Text style={styles.menuItemText}>Privacy</Text>
+          <Text style={styles.menuItemArrow}>›</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutButtonText}>Sign Out</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.version}>Version 1.0.0</Text>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#0F172A',
   },
   content: {
-    flex: 1,
     padding: 24,
+    paddingTop: 60,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#111827',
-    marginBottom: 24,
-  },
-  userInfo: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    flexDirection: 'row',
+  header: {
     alignItems: 'center',
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    marginBottom: 32,
   },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#2563EB',
+  avatarLarge: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#6366F1',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginBottom: 16,
+    shadowColor: '#6366F1',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  avatarText: {
-    fontSize: 28,
+  avatarLargeText: {
+    fontSize: 40,
     fontWeight: '700',
     color: '#FFFFFF',
   },
-  details: {
-    flex: 1,
-  },
   userName: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: '700',
-    color: '#111827',
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   userEmail: {
-    fontSize: 14,
-    color: '#64748B',
-    marginBottom: 4,
-  },
-  userId: {
-    fontSize: 12,
+    fontSize: 15,
     color: '#94A3B8',
   },
-  noUser: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+  infoCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
     padding: 20,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  infoLabel: {
+    fontSize: 13,
+    color: '#94A3B8',
+    marginBottom: 8,
+    fontWeight: '600',
+  },
+  infoValue: {
+    fontSize: 16,
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  statusBadge: {
+    backgroundColor: 'rgba(34, 197, 94, 0.2)',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    alignSelf: 'flex-start',
+  },
+  statusText: {
+    fontSize: 14,
+    color: '#4ADE80',
+    fontWeight: '600',
+  },
+  section: {
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#334155',
+    overflow: 'hidden',
   },
-  noUserText: {
-    fontSize: 15,
+  sectionTitle: {
+    fontSize: 13,
     color: '#64748B',
-    textAlign: 'center',
+    fontWeight: '600',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#334155',
+  },
+  menuItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#334155',
+  },
+  menuItemText: {
+    fontSize: 15,
+    color: '#FFFFFF',
+    fontWeight: '500',
+  },
+  menuItemArrow: {
+    fontSize: 24,
+    color: '#64748B',
+    lineHeight: 15,
   },
   logoutButton: {
     backgroundColor: '#DC2626',
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 16,
     alignItems: 'center',
-    marginTop: 'auto',
+    marginBottom: 16,
+    shadowColor: '#DC2626',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   logoutButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
+  },
+  version: {
+    fontSize: 12,
+    color: '#475569',
+    textAlign: 'center',
   },
 });

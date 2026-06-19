@@ -26,6 +26,33 @@ const TEST_CREDENTIALS = {
   PASSWORD: '123456',
 };
 
+// In-memory fallback for AsyncStorage
+let inMemoryStorage: Record<string, string> = {};
+
+const safeSetItem = async (key: string, value: string): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(key, value);
+  } catch {
+    inMemoryStorage[key] = value;
+  }
+};
+
+const safeGetItem = async (key: string): Promise<string | null> => {
+  try {
+    return await AsyncStorage.getItem(key);
+  } catch {
+    return inMemoryStorage[key] || null;
+  }
+};
+
+const safeRemoveItem = async (key: string): Promise<void> => {
+  try {
+    await AsyncStorage.removeItem(key);
+  } catch {
+    delete inMemoryStorage[key];
+  }
+};
+
 export const useAuthStore = create<AuthStore>((set, get) => ({
   token: null,
   user: null,
@@ -41,9 +68,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         email: email,
       };
 
-      // Save to AsyncStorage
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+      // Save to storage
+      await safeSetItem(STORAGE_KEYS.TOKEN, token);
+      await safeSetItem(STORAGE_KEYS.USER, JSON.stringify(user));
 
       // Update state
       set({ token, user, isLoading: false });
@@ -56,9 +83,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   logout: async (): Promise<void> => {
-    // Clear AsyncStorage
-    await AsyncStorage.removeItem(STORAGE_KEYS.TOKEN);
-    await AsyncStorage.removeItem(STORAGE_KEYS.USER);
+    // Clear storage
+    await safeRemoveItem(STORAGE_KEYS.TOKEN);
+    await safeRemoveItem(STORAGE_KEYS.USER);
 
     // Clear state
     set({ token: null, user: null });
@@ -66,8 +93,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   loadSession: async (): Promise<void> => {
     try {
-      const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
-      const userJson = await AsyncStorage.getItem(STORAGE_KEYS.USER);
+      const token = await safeGetItem(STORAGE_KEYS.TOKEN);
+      const userJson = await safeGetItem(STORAGE_KEYS.USER);
 
       if (token && userJson) {
         const user = JSON.parse(userJson) as User;
